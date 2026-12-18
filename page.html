@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Thoughts</title>
+  <style>
+    body{font:14px system-ui,sans-serif;margin:16px;color:#111}
+    input{font:inherit;padding:6px;width:320px;margin-bottom:12px}
+    table{border-collapse:collapse;width:100%}
+    th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #ddd}
+    th{position:sticky;top:0;background:#f5f5f5}
+    .tag{display:inline-block;background:#e8eefc;border-radius:3px;padding:0 5px;margin:0 3px 2px 0;cursor:pointer;font-size:12px}
+    .sel{color:#555;max-width:320px}
+    .date,.src{white-space:nowrap;font-size:12px;color:#666}
+    button{cursor:pointer}
+    @media (prefers-color-scheme:dark){
+      body{background:#1c1c1e;color:#eee}th{background:#2a2a2c}th,td{border-color:#3a3a3c}
+      .tag{background:#2c3a5c}.sel,.date,.src{color:#aaa}a{color:#8ab4ff}
+    }
+  </style>
+</head>
+<body>
+  <input id="q" placeholder="Filter text or tag…" autofocus>
+  <span id="count"></span>
+  <table>
+    <thead><tr><th>Date</th><th>Highlight</th><th>Thought</th><th>Tags</th><th>Source</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script src="page.js"></script>
+</body>
+</html>
