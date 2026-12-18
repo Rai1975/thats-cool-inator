@@ -15,9 +15,10 @@
       "id": "thats-cool-inator@rai1975",
       "strict_min_version": "140.0",
       "data_collection_permissions": { "required": ["none"] }
-    }
+    },
+    "gecko_android": { "strict_min_version": "142.0" }
   },
-  "permissions": ["storage", "unlimitedStorage", "contextMenus", "activeTab"],
+  "permissions": ["storage", "unlimitedStorage", "contextMenus"],
   "background": { "scripts": ["background.js"] },
   "content_scripts": [
     { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
