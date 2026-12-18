@@ -4,28 +4,64 @@
   <meta charset="utf-8">
   <title>Thoughts</title>
   <style>
-    body{font:14px system-ui,sans-serif;margin:16px;color:#111}
-    input{font:inherit;padding:6px;width:320px;margin-bottom:12px}
-    table{border-collapse:collapse;width:100%}
-    th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #ddd}
-    th{position:sticky;top:0;background:#f5f5f5}
-    .tag{display:inline-block;background:#e8eefc;border-radius:3px;padding:0 5px;margin:0 3px 2px 0;cursor:pointer;font-size:12px}
-    .sel{color:#555;max-width:320px}
-    .date,.src{white-space:nowrap;font-size:12px;color:#666}
-    button{cursor:pointer}
+    :root{--fg:#1b1b2f;--muted:rgba(27,27,47,.6);--glass:rgba(255,255,255,.45);--edge:rgba(255,255,255,.7);--line:rgba(27,27,47,.08);--tag:rgba(99,102,241,.18)}
     @media (prefers-color-scheme:dark){
-      body{background:#1c1c1e;color:#eee}th{background:#2a2a2c}th,td{border-color:#3a3a3c}
-      .tag{background:#2c3a5c}.sel,.date,.src{color:#aaa}a{color:#8ab4ff}
+      :root{--fg:#f1f1fa;--muted:rgba(241,241,250,.6);--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.18);--line:rgba(255,255,255,.08);--tag:rgba(129,140,248,.28)}
     }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:28px 24px;font:14px system-ui,-apple-system,sans-serif;color:var(--fg);
+      background:
+        radial-gradient(40vw 40vw at 10% 5%,#a5b4fc 0,transparent 60%),
+        radial-gradient(45vw 45vw at 90% 15%,#f9a8d4 0,transparent 60%),
+        radial-gradient(50vw 50vw at 50% 100%,#67e8f9 0,transparent 60%),
+        #e9e7f7;
+      background-attachment:fixed}
+    @media (prefers-color-scheme:dark){
+      body{background:
+        radial-gradient(40vw 40vw at 10% 5%,#3730a3 0,transparent 60%),
+        radial-gradient(45vw 45vw at 90% 15%,#9d174d 0,transparent 60%),
+        radial-gradient(50vw 50vw at 50% 100%,#155e75 0,transparent 60%),
+        #0f0f1a;background-attachment:fixed}
+    }
+    .glass{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+      box-shadow:0 10px 40px rgba(31,31,70,.15),inset 0 1px 0 rgba(255,255,255,.4)}
+    header{display:flex;align-items:center;gap:14px;margin:0 auto 18px;max-width:1200px}
+    h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em}
+    #q{flex:1;max-width:420px;font:inherit;color:inherit;padding:10px 16px;border-radius:999px;outline:none}
+    #q::placeholder{color:var(--muted)}
+    #q:focus{border-color:rgba(99,102,241,.7)}
+    #count{color:var(--muted);font-size:12px}
+    .card{max-width:1200px;margin:0 auto;border-radius:22px;overflow:hidden}
+    table{border-collapse:collapse;width:100%}
+    th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+    tr:last-child td{border-bottom:0}
+    th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+    tbody tr{transition:background .15s}
+    tbody tr:hover{background:rgba(255,255,255,.25)}
+    .tag{display:inline-block;background:var(--tag);border-radius:999px;padding:2px 9px;margin:0 4px 3px 0;cursor:pointer;font-size:12px}
+    .tag:hover{filter:brightness(1.15)}
+    .sel{color:var(--muted);max-width:320px;font-style:italic}
+    .date,.src{white-space:nowrap;font-size:12px;color:var(--muted)}
+    .src a{color:inherit;text-decoration:none;display:inline-block;max-width:200px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+    .src a:hover{text-decoration:underline}
+    button{cursor:pointer;border:0;background:transparent;color:var(--muted);font-size:14px;border-radius:50%;width:26px;height:26px}
+    button:hover{background:rgba(239,68,68,.2);color:#ef4444}
+    #empty{text-align:center;padding:40px;color:var(--muted)}
   </style>
 </head>
 <body>
-  <input id="q" placeholder="Filter text or tag…" autofocus>
-  <span id="count"></span>
-  <table>
-    <thead><tr><th>Date</th><th>Highlight</th><th>Thought</th><th>Tags</th><th>Source</th><th></th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
+  <header>
+    <h1>Thoughts</h1>
+    <input id="q" class="glass" placeholder="Filter text or tag…" autofocus>
+    <span id="count"></span>
+  </header>
+  <div class="card glass">
+    <table>
+      <thead><tr><th>Date</th><th>Highlight</th><th>Thought</th><th>Tags</th><th>Source</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" hidden>Nothing here yet.</div>
+  </div>
   <script src="page.js"></script>
 </body>
 </html>

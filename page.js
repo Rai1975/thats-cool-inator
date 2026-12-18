@@ -21,6 +21,7 @@ function render() {
     });
   count.textContent = `${shown.length} / ${entries.length}`;
   rows.textContent = "";
+  document.getElementById("empty").hidden = shown.length > 0;
   for (const e of shown) {
     const tr = rows.insertRow();
     cell(tr, "date").textContent = new Date(e.created).toLocaleDateString();
