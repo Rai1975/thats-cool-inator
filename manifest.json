@@ -3,15 +3,29 @@
   "name": "thats-cool-inator",
   "version": "0.1.0",
   "description": "Highlight text, dump a thought, tag it. Stored locally.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
   "browser_specific_settings": {
-    "gecko": { "id": "thats-cool-inator@local", "strict_min_version": "109.0" }
+    "gecko": {
+      "id": "thats-cool-inator@rai1975",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
   },
   "permissions": ["storage", "unlimitedStorage", "contextMenus", "activeTab"],
   "background": { "scripts": ["background.js"] },
   "content_scripts": [
     { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
   ],
-  "action": { "default_title": "Open thoughts" },
+  "action": {
+    "default_title": "Open thoughts",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
   "commands": {
     "capture": {
       "suggested_key": { "default": "Alt+Shift+T" },
