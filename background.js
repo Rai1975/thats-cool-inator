@@ -6,6 +6,11 @@ api.runtime.onInstalled.addListener(() => {
     title: "That's cool → dump a thought",
     contexts: ["selection"],
   });
+  api.contextMenus.create({
+    id: "folders",
+    title: "Manage folders",
+    contexts: ["action"],
+  });
 });
 
 function capture(tabId) {
@@ -14,6 +19,7 @@ function capture(tabId) {
 
 api.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "capture" && tab) capture(tab.id);
+  if (info.menuItemId === "folders") api.tabs.create({ url: api.runtime.getURL("page.html#folders") });
 });
 
 api.commands.onCommand.addListener(async (cmd) => {

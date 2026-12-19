@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <title>Thoughts</title>
   <style>
-    :root{--fg:#1b1b2f;--muted:rgba(27,27,47,.6);--glass:rgba(255,255,255,.45);--edge:rgba(255,255,255,.7);--line:rgba(27,27,47,.08);--tag:rgba(99,102,241,.18)}
+    :root{--fg:#1b1b2f;--muted:rgba(27,27,47,.6);--glass:rgba(255,255,255,.45);--edge:rgba(255,255,255,.7);--line:rgba(27,27,47,.08);--tag:rgba(99,102,241,.18);--gtag:rgba(245,158,11,.28);--gtag-fg:#92400e}
     @media (prefers-color-scheme:dark){
-      :root{--fg:#f1f1fa;--muted:rgba(241,241,250,.6);--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.18);--line:rgba(255,255,255,.08);--tag:rgba(129,140,248,.28)}
+      :root{--fg:#f1f1fa;--muted:rgba(241,241,250,.6);--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.18);--line:rgba(255,255,255,.08);--tag:rgba(129,140,248,.28);--gtag:rgba(251,191,36,.28);--gtag-fg:#fde68a}
     }
     *{box-sizing:border-box}
     body{margin:0;min-height:100vh;padding:28px 24px;font:14px system-ui,-apple-system,sans-serif;color:var(--fg);
@@ -50,16 +50,52 @@
     .actions{white-space:nowrap}
     td textarea,td input{font:inherit;color:inherit;width:100%;min-width:140px;padding:6px 8px;border-radius:8px;border:1px solid var(--edge);background:var(--glass);outline:none}
     td textarea{min-height:70px;resize:vertical}
+
+    nav{display:flex;gap:4px;padding:4px;border-radius:999px}
+    nav button{width:auto;height:auto;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px}
+    nav button:hover{background:rgba(255,255,255,.3);color:var(--fg)}
+    nav button.active{background:rgba(99,102,241,.85);color:#fff}
+    .tag.group{background:var(--gtag);color:var(--gtag-fg);font-weight:600}
+    .win{max-width:1200px;margin:0 auto;border-radius:14px;overflow:hidden}
+    .titlebar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+    .dots{display:flex;gap:6px;margin-right:6px}
+    .dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+    .titlebar .sp{flex:1}
+    .pill{width:auto;height:auto;padding:5px 12px;border-radius:999px;border:1px solid var(--edge);background:var(--glass);color:var(--fg);font-size:12px;font-weight:600}
+    .pill:hover{background:rgba(99,102,241,.2);color:#6366f1}
+    .crumb{cursor:pointer;color:var(--muted)}.crumb:hover{text-decoration:underline}
+    .desktop{display:grid;grid-template-columns:repeat(auto-fill,120px);gap:18px 14px;padding:24px;min-height:340px;align-content:start}
+    .folder{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;border-radius:10px;cursor:pointer;text-align:center;user-select:none}
+    .folder:hover{background:rgba(255,255,255,.3)}
+    .folder svg{width:72px;height:60px;filter:drop-shadow(0 4px 6px rgba(120,70,0,.3))}
+    .folder .name{font-size:12.5px;font-weight:600;word-break:break-word;max-width:110px;text-shadow:0 1px 2px rgba(255,255,255,.4)}
+    .folder .n{font-size:11px;color:var(--muted)}
+    .folder .ctl{position:absolute;top:2px;right:2px;display:none;gap:2px}
+    .folder:hover .ctl{display:flex}
+    .folder .ctl button{width:22px;height:22px;font-size:12px;background:var(--glass)}
+    .folder input{width:104px;font:inherit;font-size:12px;text-align:center;padding:3px 4px;border-radius:6px;border:1px solid rgba(99,102,241,.7);background:var(--glass);color:inherit;outline:none}
+    .picker{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
+    .picker .opt{cursor:pointer;border:1px dashed var(--edge);border-radius:999px;padding:1px 8px;font-size:12px;opacity:.7}
+    .picker .opt.on{background:var(--gtag);color:var(--gtag-fg);border-style:solid;opacity:1;font-weight:600}
+    .picker input{min-width:90px;width:110px;padding:3px 8px;font-size:12px;border-radius:999px}
     #empty{text-align:center;padding:40px;color:var(--muted)}
   </style>
 </head>
 <body>
   <header>
     <h1>Thoughts</h1>
+    <nav class="glass"><button id="navAll" class="active">📝 All thoughts</button><button id="navFolders">📁 Folders</button></nav>
     <input id="q" class="glass" placeholder="Filter text or tag…" autofocus>
     <span id="count"></span>
   </header>
-  <div class="card glass">
+  <div class="win glass" id="desktopWin" hidden>
+    <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>📁 Folders</span><span class="sp"></span><button class="pill" id="newFolder">＋ New folder</button></div>
+    <div class="desktop" id="desktop"></div>
+  </div>
+  <div class="win glass" id="folderBar" hidden style="margin-bottom:14px">
+    <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb" id="back">📁 Folders</span><span>›</span><span id="folderName"></span></div>
+  </div>
+  <div class="card glass" id="card">
     <table>
       <thead><tr><th>Date</th><th>Highlight</th><th>Thought</th><th>Tags</th><th>Source</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
