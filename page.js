@@ -12,7 +12,22 @@ let loaded = false;
 
 const gid = () => "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const groupById = (id) => groups.find((g) => g.id === id);
-const FOLDER_SVG = '<svg viewBox="0 0 72 60"><path d="M4 12a6 6 0 0 1 6-6h16l6 7h30a6 6 0 0 1 6 6v33a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#f59e0b"/><path d="M4 22a6 6 0 0 1 6-6h52a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#fbbf24"/></svg>';
+const SVG_NS = "http://www.w3.org/2000/svg";
+function folderIcon() {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 72 60");
+  const parts = [
+    ["M4 12a6 6 0 0 1 6-6h16l6 7h30a6 6 0 0 1 6 6v33a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z", "#f59e0b"],
+    ["M4 22a6 6 0 0 1 6-6h52a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z", "#fbbf24"],
+  ];
+  for (const [d, fill] of parts) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", fill);
+    svg.append(path);
+  }
+  return svg;
+}
 
 async function saveGroups(mutate) {
   const { groups: fresh = [] } = await api.storage.local.get("groups");
@@ -140,7 +155,7 @@ function renderFolders() {
   const mk = (g) => {
     const f = document.createElement("div");
     f.className = "folder";
-    f.insertAdjacentHTML("beforeend", FOLDER_SVG);
+    f.append(folderIcon());
     const name = document.createElement("div");
     name.className = "name";
     if (g.id === editingGroup || (editingGroup === "new" && g.id === "new")) {
