@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>thats-cool-inator — dump a thought, tag it, find it later</title>
+<meta name="description" content="A browser extension for saving the things you find cool. Highlight text, dump a thought, tag it, drop it in a folder. Stored locally.">
+<style>
+  :root{--fg:#1b1b2f;--muted:rgba(27,27,47,.62);--glass:rgba(255,255,255,.5);--edge:rgba(255,255,255,.75);--line:rgba(27,27,47,.1);--accent:#6366f1;--tag:rgba(99,102,241,.18);--gtag:rgba(245,158,11,.28);--gtag-fg:#92400e}
+  @media (prefers-color-scheme:dark){:root{--fg:#f1f1fa;--muted:rgba(241,241,250,.65);--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.18);--line:rgba(255,255,255,.1);--tag:rgba(129,140,248,.28);--gtag:rgba(251,191,36,.28);--gtag-fg:#fde68a}}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.55 system-ui,-apple-system,sans-serif;color:var(--fg);
+    background:radial-gradient(40vw 40vw at 10% 5%,#a5b4fc 0,transparent 60%),radial-gradient(45vw 45vw at 90% 15%,#f9a8d4 0,transparent 60%),radial-gradient(50vw 50vw at 50% 100%,#67e8f9 0,transparent 60%),#e9e7f7;background-attachment:fixed}
+  @media (prefers-color-scheme:dark){body{background:radial-gradient(40vw 40vw at 10% 5%,#3730a3 0,transparent 60%),radial-gradient(45vw 45vw at 90% 15%,#9d174d 0,transparent 60%),radial-gradient(50vw 50vw at 50% 100%,#155e75 0,transparent 60%),#0f0f1a;background-attachment:fixed}}
+  .glass{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 10px 40px rgba(31,31,70,.15),inset 0 1px 0 rgba(255,255,255,.4)}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  nav.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  nav.top b{font-size:17px;letter-spacing:-.01em}
+  nav.top div a{margin-left:20px;text-decoration:none;font-size:14px;color:var(--muted)}
+  nav.top div a:hover{color:var(--fg)}
+  .hero{text-align:center;padding:64px 0 48px}
+  .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.08;letter-spacing:-.03em;margin:0 0 16px}
+  .hero p{max-width:600px;margin:0 auto 28px;font-size:18px;color:var(--muted)}
+  .btn{display:inline-block;padding:12px 26px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;box-shadow:0 8px 24px rgba(99,102,241,.4)}
+  .btn.ghost{background:var(--glass);color:var(--fg);border:1px solid var(--edge);box-shadow:none;margin-left:8px}
+  section{padding:44px 0}
+  h2{font-size:28px;letter-spacing:-.02em;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .card{border-radius:20px;padding:22px}
+  .card .ic{font-size:26px}
+  .card h3{margin:8px 0 4px;font-size:17px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .steps{counter-reset:s;display:grid;gap:14px}
+  .step{display:flex;gap:16px;align-items:flex-start;border-radius:20px;padding:18px 22px}
+  .step::before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+  .step b{display:block}
+  .step span{color:var(--muted);font-size:14.5px}
+  kbd{font:12px ui-monospace,monospace;padding:2px 7px;border-radius:6px;border:1px solid var(--edge);background:var(--glass)}
+  .tag{display:inline-block;background:var(--tag);border-radius:999px;padding:2px 10px;margin-right:4px;font-size:12px}
+  .tag.g{background:var(--gtag);color:var(--gtag-fg);font-weight:600}
+  /* mock windows */
+  .win{border-radius:16px;overflow:hidden}
+  .tb{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+  .dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  td.m{color:var(--muted);font-style:italic}
+  .desk{display:grid;grid-template-columns:repeat(auto-fill,96px);gap:12px;padding:20px}
+  .fold{text-align:center;font-size:12.5px;font-weight:600}
+  .fold svg{width:60px;height:50px;display:block;margin:0 auto 4px;filter:drop-shadow(0 4px 6px rgba(120,70,0,.3))}
+  .fold small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .modal{padding:18px;display:grid;gap:10px;font-size:13px}
+  .modal .sel{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}
+  .modal .box{border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--muted)}
+  .chip{display:inline-block;border:1px dashed var(--edge);border-radius:999px;padding:1px 9px;font-size:12px;margin-right:4px}
+  .chip.on{background:var(--gtag);color:var(--gtag-fg);border-style:solid;font-weight:600}
+  .about{display:flex;gap:26px;align-items:center;border-radius:24px;padding:28px;flex-wrap:wrap}
+  .about img{width:132px;height:132px;border-radius:50%;object-fit:cover;border:3px solid var(--edge);box-shadow:0 10px 30px rgba(31,31,70,.3);flex:none}
+  .about h3{margin:0 0 4px;font-size:22px}
+  .about p{margin:0 0 14px;color:var(--muted)}
+  .links{display:flex;gap:8px;flex-wrap:wrap}
+  .links a{padding:7px 16px;border-radius:999px;border:1px solid var(--edge);background:var(--glass);text-decoration:none;font-size:14px;font-weight:600}
+  .links a:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:36px 0 48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top"><b>📌 thats-cool-inator</b><div><a href="#how">How it works</a><a href="#features">Features</a><a href="#folders">Folders</a><a href="#privacy">Privacy</a><a href="#creator">Creator</a></div></nav>
+
+  <header class="hero">
+    <h1>Found something cool?<br>Dump it. Move on.</h1>
+    <p>A tiny browser extension for the papers, repos, articles and videos that catch your curiosity. Highlight, jot a thought, tag it, and it’s saved. No separate app, no separate window.</p>
+    <a class="btn" href="https://addons.mozilla.org/en-US/firefox/addon/that-s-cool/">Add to Firefox</a><a class="btn ghost" href="#how">See how it works</a>
+  </header>
+
+  <section id="how">
+    <h2>One shortcut, one thought</h2>
+    <p class="sub">Capturing takes a few seconds and never pulls you out of the page you’re reading.</p>
+    <div class="steps">
+      <div class="step glass"><div><b>Highlight something</b><span>Select any text on any page.</span></div></div>
+      <div class="step glass"><div><b>Trigger the capture</b><span>Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> or right-click and choose “That’s cool → dump a thought”.</span></div></div>
+      <div class="step glass"><div><b>Write it down</b><span>Add your thought, some tags, and optionally pick or create folders. <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels.</span></div></div>
+      <div class="step glass"><div><b>Find it later</b><span>Click the toolbar icon to open your thoughts: searchable, editable, and sorted newest first.</span></div></div>
+    </div>
+    <div class="two" style="margin-top:22px">
+      <div class="win glass"><div class="tb"><span class="dots"><i></i><i></i><i></i></span>Capture</div>
+        <div class="modal">
+          <div class="sel">“Attention is all you need”: the transformer paper…</div>
+          <div class="box">Re-read the multi-head section, maybe try for the side project.</div>
+          <div class="box">to-read, ml</div>
+          <div>📁 Folders: <span class="chip on">Papers</span><span class="chip">Side projects</span><span class="chip">＋ new folder</span></div>
+        </div>
+      </div>
+      <div class="win glass"><div class="tb"><span class="dots"><i></i><i></i><i></i></span>Thoughts</div>
+        <table><thead><tr><th>Highlight</th><th>Thought</th><th>Tags</th></tr></thead><tbody>
+          <tr><td class="m">Attention is all you need…</td><td>Re-read multi-head section</td><td><span class="tag g">📁 Papers</span><span class="tag">to-read</span><span class="tag">ml</span></td></tr>
+          <tr><td class="m">SQLite as an app file format</td><td>Could replace my JSON blob</td><td><span class="tag">idea</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>Features</h2>
+    <p class="sub">Small on purpose.</p>
+    <div class="grid">
+      <div class="card glass"><div class="ic">✍️</div><h3>Instant capture</h3><p>Keyboard shortcut or right-click menu on any selected text. Your highlight, thought, tags, page title and link are saved together.</p></div>
+      <div class="card glass"><div class="ic">🏷️</div><h3>Tags</h3><p>Free-form, comma separated. Use them for status like “to-read” or “read”, or for topics. Click any tag in the table to filter by it.</p></div>
+      <div class="card glass"><div class="ic">📁</div><h3>Folders</h3><p>Group thoughts into folders. One thought can live in several folders at once.</p></div>
+      <div class="card glass"><div class="ic">🔎</div><h3>Instant search</h3><p>Filter across highlights, thoughts, tags, titles and URLs as you type, with multiple search terms.</p></div>
+      <div class="card glass"><div class="ic">✎</div><h3>Edit and delete</h3><p>Change any thought, highlight, tag or folder membership inline. Remove entries you no longer need.</p></div>
+      <div class="card glass"><div class="ic">🌗</div><h3>Light and dark</h3><p>A frosted-glass look that follows your system theme.</p></div>
+    </div>
+  </section>
+
+  <section id="folders">
+    <h2>Folders, desktop style</h2>
+    <p class="sub">Switch to the Folders view and your collections show up as folder icons on a little desktop.</p>
+    <div class="two">
+      <div class="win glass"><div class="tb"><span class="dots"><i></i><i></i><i></i></span>📁 Folders</div>
+        <div class="desk">
+          <div class="fold"><svg viewBox="0 0 72 60"><path d="M4 12a6 6 0 0 1 6-6h16l6 7h30a6 6 0 0 1 6 6v33a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#f59e0b"/><path d="M4 22a6 6 0 0 1 6-6h52a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#fbbf24"/></svg>Papers<small>12 items</small></div>
+          <div class="fold"><svg viewBox="0 0 72 60"><path d="M4 12a6 6 0 0 1 6-6h16l6 7h30a6 6 0 0 1 6 6v33a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#f59e0b"/><path d="M4 22a6 6 0 0 1 6-6h52a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#fbbf24"/></svg>Side projects<small>5 items</small></div>
+          <div class="fold"><svg viewBox="0 0 72 60"><path d="M4 12a6 6 0 0 1 6-6h16l6 7h30a6 6 0 0 1 6 6v33a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#f59e0b"/><path d="M4 22a6 6 0 0 1 6-6h52a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#fbbf24"/></svg>Videos<small>3 items</small></div>
+        </div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr">
+        <div class="card glass"><h3>Create, rename, delete</h3><p>Make folders from the Folders view, from the capture box, or while editing a thought. Rename or delete with the buttons that appear when you hover a folder. Right-click the toolbar icon and choose “Manage folders” to jump straight there.</p></div>
+        <div class="card glass"><h3>Deleting is safe</h3><p>Deleting a folder never deletes your thoughts. They stay in the main table and simply lose that folder.</p></div>
+        <div class="card glass"><h3>Folders are optional</h3><p>Skip the folder and the thought just goes into the regular table. Folders show up there as amber tags, so you can tell them apart from your own tags.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>Yours, and only yours</h2>
+    <p class="sub">Everything is stored locally in your browser. There’s no account, no sync server, no tracking and no data collection. The extension declares that it collects none.</p>
+  </section>
+
+  <section id="creator">
+    <h2 style="margin-bottom:26px">Made by</h2>
+    <div class="about glass">
+      <img src="me.jpg" alt="Raihan Rafeek" onerror="this.onerror=null;this.src='https://github.com/rai1975.png'">
+      <div>
+        <h3>Raihan Rafeek</h3>
+        <p>I read a lot of papers, repos and articles, and I’m too lazy for heavy note-taking apps. So I built the thing I wanted: one quick brain dump, right where I’m reading.</p>
+        <div class="links">
+          <a href="https://www.rai-1975.com" target="_blank" rel="noopener">🌐 Portfolio</a>
+          <a href="https://github.com/rai1975" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/raihan-rafeek" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" style="text-align:center">
+    <div class="card glass" style="padding:36px">
+      <h2>Get it</h2>
+      <p class="sub">Install from the Firefox add-ons store.</p>
+      <a class="btn" href="https://addons.mozilla.org/en-US/firefox/addon/that-s-cool/">Add to Firefox</a>
+    </div>
+  </section>
+
+  <footer>thats-cool-inator · a place for the things you find cool · by <a href="https://www.rai-1975.com">Raihan Rafeek</a></footer>
+</div>
+</body>
+</html>
